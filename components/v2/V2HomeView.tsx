@@ -98,10 +98,12 @@ function categoryLabel(code: CatCode, locale: "zh" | "en") {
   return pick(locale, CATEGORY_META[code].short);
 }
 
+const hasPicture = (item: Gem) => item.shot === "thumb" || item.shot === "og" || item.shot === "card";
+
 function buildFeatured(items: readonly Gem[], locale: "zh" | "en"): FeaturedWorkItem[] {
   const chosen: Gem[] = [];
   for (const name of FEATURED_NAMES) {
-    const hit = items.find((item) => item.name === name && item.shot === "thumb");
+    const hit = items.find((item) => item.name === name && hasPicture(item));
     if (hit) chosen.push(hit);
   }
   for (const item of items) {
@@ -131,7 +133,7 @@ export function V2HomeView({
 }) {
   const { locale, t } = usePreferences();
   const featured = useMemo(() => buildFeatured(items, locale), [items, locale]);
-  const shots = useMemo(() => items.filter((item) => item.shot !== "").length, [items]);
+  const shots = useMemo(() => items.filter((item) => item.shot === "thumb").length, [items]);
   const repos = useMemo(() => items.filter((item) => item.repo).length, [items]);
 
   return (

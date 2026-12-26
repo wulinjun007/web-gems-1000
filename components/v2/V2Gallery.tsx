@@ -44,7 +44,7 @@ function shuffled<T>(list: readonly T[], seed: number): T[] {
 
 function thumbSet(item: Gem) {
   const id = gemId(item.n);
-  if (item.shot === "thumb") {
+  if (item.shot === "thumb" || item.shot === "card") {
     const small = publicFile(`/thumbs/s/${id}.webp`);
     const large = publicFile(`/thumbs/${id}.webp`);
     return { src: small, srcSet: `${small} 400w, ${large} 800w` };
@@ -55,7 +55,7 @@ function thumbSet(item: Gem) {
 
 function bigSrc(item: Gem) {
   const id = gemId(item.n);
-  if (item.shot === "thumb") return publicFile(`/thumbs/${id}.webp`);
+  if (item.shot === "thumb" || item.shot === "card") return publicFile(`/thumbs/${id}.webp`);
   if (item.shot === "og") return publicFile(`/og/${id}.webp`);
   return null;
 }

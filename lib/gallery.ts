@@ -1,6 +1,6 @@
 import type { CatCode } from "@/lib/site-config";
 
-export type ShotKind = "" | "thumb" | "og";
+export type ShotKind = "" | "thumb" | "og" | "card";
 
 export interface Gem {
   /** 1..1000 — the numbering used in 全球精品网站Top1000.md */
@@ -11,7 +11,8 @@ export interface Gem {
   /** Primary destination: the site URL, or the GitHub repository URL for open-source entries */
   url: string;
   cat: CatCode;
-  /** Which screenshot to show: real home-page capture, GitHub social card, or none */
+  /** Which picture to show: real home-page capture ("thumb"), GitHub social card ("og"),
+   *  the site's own share card when the page is behind a bot wall ("card"), or none */
   shot: ShotKind;
   /** Display host, e.g. lusion.co */
   host: string;
