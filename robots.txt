@@ -1,0 +1,4 @@
+User-Agent: *
+Allow: /
+
+Sitemap: https://wulinjun007.github.io/web-gems-1000/sitemap.xml
