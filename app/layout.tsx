@@ -22,6 +22,13 @@ export const metadata: Metadata = {
     siteName: SITE_CONFIG.name,
     title: SITE_COPY.zh.metaTitle,
     description: SITE_COPY.zh.tagline,
+    images: [{ url: "/og-card.jpg", width: 1200, height: 630, alt: "WEB GEMS · 全球精品网站 1000 · 可视化画廊" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_COPY.zh.metaTitle,
+    description: SITE_COPY.zh.tagline,
+    images: ["/og-card.jpg"],
   },
   robots: {
     index: true,

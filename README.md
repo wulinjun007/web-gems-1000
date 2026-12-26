@@ -120,6 +120,7 @@ components/
 data/                站点数据与索引站数据
 public/              截图、OG 卡片、CSV、.nojekyll
 scripts/             serve.mjs（零依赖预览）、publish-gh-pages.sh
+tools/               截图流水线：首轮抓取、补拍、体检、合并（见 tools/README.md）
 docs/                可选的 GitHub Actions 工作流模板
 ```
 
