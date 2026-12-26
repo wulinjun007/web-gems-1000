@@ -1,0 +1,956 @@
+/* ============================================================
+   Homepage Lower Chapters (#thinking -> #works -> #products -> #docs)
+   Strictly scoped under html[data-scheme="v2"] .v2-main
+   Zero leakage to Scheme 1, Hero, Header, Footer, or Inner Pages.
+   ============================================================ */
+
+/* ============================================================
+   1. #thinking — Hairline Process & Numbered Thread
+   ============================================================ */
+html[data-scheme="v2"] .v2-main #thinking.v2-thinking-flow {
+  --thinking-gap: clamp(32px, 3.4vw, 50px);
+  position: relative;
+  background: var(--v2-bg-normal);
+}
+
+html[data-scheme="v2"] .v2-main #thinking .v2-thinking-rail {
+  position: relative;
+  margin: -18px 0 34px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+}
+
+html[data-scheme="v2"] .v2-main #thinking .v2-thinking-rail__track {
+  position: absolute;
+  left: calc((100% - 3 * var(--thinking-gap)) / 8);
+  right: calc((100% - 3 * var(--thinking-gap)) / 8);
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+  background: var(--v2-border);
+  overflow: hidden;
+}
+
+html[data-scheme="v2"] .v2-main #thinking .v2-thinking-rail__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--v2-accent);
+  transform-origin: 0 center;
+  transform: scaleX(var(--think-progress, 1));
+  transition: transform 0.34s var(--v2-ease-out);
+}
+
+html[data-scheme="v2"] .v2-main #thinking .v2-thinking-rail__nodes {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--thinking-gap);
+}
+
+html[data-scheme="v2"] .v2-main #thinking .v2-thinking-rail__node {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--v2-bg-normal);
+  border: 1px solid var(--v2-border);
+  transition: border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+html[data-scheme="v2"] .v2-main #thinking .v2-thinking-rail__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--v2-border-intense);
+  transition: background-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s var(--v2-ease-out);
+}
+
+html[data-scheme="v2"] .v2-main #thinking .v2-thinking-rail__num {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--v2-text-subtlest);
+  transition: color 0.26s ease;
+}
+
+html[data-scheme="v2"] .v2-main #thinking .v2-thinking-rail__node[data-reached="true"] {
+  border-color: var(--v2-accent-border);
+}
+
+html[data-scheme="v2"] .v2-main #thinking .v2-thinking-rail__node[data-reached="true"] .v2-thinking-rail__dot {
+  background: var(--v2-accent);
+}
+
+html[data-scheme="v2"] .v2-main #thinking .v2-thinking-rail__node[data-reached="true"] .v2-thinking-rail__num {
+  color: var(--v2-accent);
+}
+
+html[data-scheme="v2"] .v2-main #thinking .v2-thinking-rail__node[data-current="true"] .v2-thinking-rail__dot {
+  transform: scale(1.22);
+  box-shadow: 0 0 0 4px var(--v2-accent-soft);
+}
+
+/* Whisper-faint radial dot backdrop inside #thinking illustration stages only */
+html[data-scheme="v2"] .v2-main #thinking .v2-principle__visual::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 14px;
+  pointer-events: none;
+  background-image: radial-gradient(var(--v2-border-intense) 1px, transparent 1px);
+  background-size: 18px 18px;
+  opacity: 0.42;
+  mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 0%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 0%, transparent 100%);
+  transition: opacity 0.3s ease;
+}
+
+html[data-scheme="v2"] .v2-main #thinking .v2-principle--traced[data-spotlight="true"] .v2-principle__visual::before,
+html[data-scheme="v2"] .v2-main #thinking .v2-principle--traced:hover .v2-principle__visual::before {
+  opacity: 0.68;
+}
+
+html[data-scheme="v2"] .v2-main #thinking .v2-principle--traced[data-spotlight="true"] .v2-principle__idx {
+  box-shadow: inset 0 0 0 1px var(--v2-accent-border);
+}
+
+/* ============================================================
+   2. #works — Gallery Deck
+   Three large illustrated plates. Each plate pairs an editorial caption
+   column (left) with the article's ink illustration (right).
+   Plates stack through native `position: sticky`; the plate being covered
+   recedes via --deck-cover (0 = on top, 1 = fully covered).
+   ============================================================ */
+html[data-scheme="v2"] .v2-main #works.v2-works-gallery {
+  --deck-cover: 0;
+  --deck-enter: 1;
+  --deck-top: calc(var(--v2-nav-height, 72px) + 22px);
+  --deck-h: clamp(500px, calc(100svh - var(--deck-top) - 44px), 840px);
+  --deck-gap: 16px;
+  --deck-hold: 260px;
+  --plate-pad: 10px;
+  --plate-radius: 18px;
+  --plate-bg: var(--v2-bg-popover);
+  --plate-chip-bg: var(--v2-bg-container);
+  --plate-shadow:
+    0 28px 56px -32px rgba(15, 20, 35, 0.16),
+    0 -16px 36px -22px rgba(15, 20, 35, 0.13);
+  position: relative;
+  /* overflow-x: clip keeps position: sticky working inside the section */
+  overflow-x: clip;
+  isolation: isolate;
+  padding: 120px var(--v2-gutter) 136px;
+  color: var(--v2-text);
+  background-color: var(--v2-bg-normal);
+  background-image: none;
+  border-top: 1px solid var(--v2-border);
+  border-bottom: 1px solid var(--v2-border);
+}
+
+html[data-scheme="v2"][data-v2-theme="dark"] .v2-main #works.v2-works-gallery {
+  --plate-bg: var(--v2-bg-container);
+  --plate-chip-bg: var(--v2-bg-popover);
+  --plate-shadow:
+    0 36px 70px -40px var(--v2-shadow-strong),
+    0 -18px 44px -26px var(--v2-shadow-strong);
+  background-color: #08090d;
+  background-image: radial-gradient(
+    ellipse 64% 48% at 50% 40%,
+    rgba(35, 56, 201, 0.16) 0%,
+    rgba(8, 9, 13, 0) 74%
+  );
+  border-top-color: rgba(255, 255, 255, 0.08);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-scheme="v2"] .v2-main #works.v2-works-gallery :focus-visible {
+  outline: 2px solid var(--v2-text);
+  outline-offset: 2px;
+}
+
+html[data-scheme="v2"][data-v2-theme="dark"] .v2-main #works.v2-works-gallery :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* Backdrop: whisper-faint dot matrix behind the plates */
+html[data-scheme="v2"] .v2-main #works .v2-works-gallery__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-works-gallery__dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(17, 19, 24, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center;
+  opacity: 0.42;
+  mask-image: radial-gradient(
+    ellipse 72% 62% at 50% 54%,
+    rgba(0, 0, 0, 0.85) 0%,
+    rgba(0, 0, 0, 0.2) 56%,
+    transparent 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 72% 62% at 50% 54%,
+    rgba(0, 0, 0, 0.85) 0%,
+    rgba(0, 0, 0, 0.2) 56%,
+    transparent 100%
+  );
+}
+
+html[data-scheme="v2"][data-v2-theme="dark"] .v2-main #works .v2-works-gallery__dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  opacity: 0.45;
+}
+
+/* ---------- Section heading: title left, intro right ---------- */
+html[data-scheme="v2"] .v2-main #works .v2-works-gallery__inner {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-works-gallery__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 64px;
+  margin-bottom: clamp(32px, 4.4vw, 56px);
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-works-gallery__head .v2-section-title {
+  margin: 0;
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-works-gallery__head .v2-section-title span {
+  display: block;
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-works-gallery__intro-wrap {
+  flex: 0 1 auto;
+  max-width: min(42ch, 40%);
+  padding-bottom: 6px;
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-works-gallery__intro {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.76;
+  color: var(--v2-text-subtle);
+}
+
+/* ---------- Deck: sticky plates in native flow ---------- */
+html[data-scheme="v2"] .v2-main #works .v2-works-gallery__deck {
+  position: relative;
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate {
+  position: sticky;
+  top: var(--deck-top);
+  z-index: 1;
+  height: var(--deck-h);
+  margin-bottom: var(--deck-gap);
+}
+
+/* Breathing room after the last plate arrives, read as a sticky-in-place card */
+html[data-scheme="v2"] .v2-main #works .v2-works-gallery__hold {
+  height: var(--deck-hold);
+}
+
+/* ---------- Plate surface ---------- */
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__surface {
+  --glow-x: 50%;
+  --glow-y: 50%;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr);
+  gap: var(--plate-pad);
+  height: 100%;
+  padding: var(--plate-pad);
+  border-radius: var(--plate-radius);
+  border: 1px solid var(--v2-border);
+  background: var(--plate-bg);
+  box-shadow: var(--plate-shadow);
+  /* Covered plates recede: a small scale-down anchored to the top edge */
+  transform: scale(calc(1 - var(--deck-cover) * 0.05));
+  transform-origin: 50% 0;
+  transition:
+    border-color 0.22s ease,
+    background-color 0.22s ease;
+}
+
+/* Veil that fades a covered plate back into the section surface */
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--v2-bg-normal);
+  opacity: calc(var(--deck-cover) * 0.5);
+}
+
+/* Cursor-following cobalt wash (same language as the product cards).
+   z-index: -1 keeps it under the content while the caption column stays unpositioned,
+   so the stretched link below resolves against the whole plate. */
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle 360px at var(--glow-x) var(--glow-y),
+    var(--v2-accent-soft),
+    transparent 74%
+  );
+  transition: opacity 0.24s ease;
+}
+
+/* ---------- Caption column ---------- */
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(26px, 3vw, 44px) clamp(20px, 2.4vw, 36px) clamp(22px, 2.6vw, 34px)
+    clamp(26px, 3.2vw, 48px);
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__meta-index {
+  color: var(--v2-accent);
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__meta-count,
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__meta-year {
+  color: var(--v2-text-subtlest);
+  font-weight: 500;
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__meta-rule {
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--v2-border);
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__title {
+  margin: clamp(22px, 2.6vw, 34px) 0 0;
+  font-size: clamp(30px, 3.3vw, 44px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.022em;
+  color: var(--v2-text);
+  text-wrap: balance;
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The title link stretches over the whole plate, so one focus stop opens the case study.
+   Its radius tracks the plate plus the focus-ring offset, so the ring stays concentric. */
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: calc(var(--plate-radius) + 3px);
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__link:focus-visible {
+  outline: none;
+}
+
+/* Ring sits just outside the plate, where it stays visible over the section surface */
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__link:focus-visible::after {
+  outline: 2px solid var(--v2-text);
+  outline-offset: 3px;
+}
+
+/* Highlighter sweep behind the title on hover / keyboard focus */
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__title-text {
+  background-image: linear-gradient(var(--v2-accent-soft), var(--v2-accent-soft));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  background-position: 0 0;
+  transition: background-size 0.44s var(--v2-ease-out);
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__desc {
+  /* margin-top: auto sends the flexible space between title and description */
+  margin: auto 0 0;
+  padding-top: clamp(28px, 3.4vw, 44px);
+  max-width: 25em;
+  font-size: clamp(15px, 1.27vw, 17px);
+  line-height: 1.82;
+  color: var(--v2-text-subtle);
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: clamp(18px, 2vw, 24px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__tags li {
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--v2-border);
+  background: var(--plate-chip-bg);
+  font-size: 11.5px;
+  line-height: 22px;
+  color: var(--v2-text-subtle);
+}
+
+/* Footer rule + primary capsule, pinned to the bottom of the caption column */
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: clamp(22px, 2.6vw, 30px);
+  padding-top: clamp(18px, 2.2vw, 26px);
+  border-top: 1px solid var(--v2-border);
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+  white-space: nowrap;
+  color: var(--v2-text-inverted);
+  background: var(--v2-bg-main);
+  box-shadow: 0 6px 18px -6px var(--v2-shadow-strong);
+  transition:
+    transform 0.18s var(--v2-ease-out),
+    box-shadow 0.2s ease,
+    background-color 0.18s ease;
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__cta-arrow {
+  display: inline-block;
+  font-size: 13px;
+  opacity: 0.72;
+  transition:
+    transform 0.22s var(--v2-ease-out),
+    opacity 0.18s ease;
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__caption {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--v2-text-subtlest);
+}
+
+/* ---------- Illustration window ---------- */
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__cover {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  min-height: 0;
+  border-radius: 12px;
+  background: var(--v2-art-canvas);
+  box-shadow: inset 0 0 0 1px var(--v2-border);
+}
+
+/* Overscanned by 6% at the top so the entry parallax never exposes an edge */
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__parallax {
+  position: absolute;
+  inset: -6% 0 0;
+  transform: translate3d(0, calc((1 - var(--deck-enter, 1)) * 4%), 0);
+  will-change: transform;
+}
+
+/* Slow idle drift keeps the painting alive without pulling focus */
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__media {
+  position: absolute;
+  inset: 0;
+  animation: v2-works-drift 26s ease-in-out infinite alternate;
+}
+
+@keyframes v2-works-drift {
+  from {
+    transform: scale(1.002) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.048) translate3d(-0.6%, -0.4%, 0);
+  }
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__media img,
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__media .v2-art-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--cover-x, 50%) var(--cover-y, 50%);
+  transform: scale(1.001);
+  transition: transform 0.9s var(--v2-ease-out);
+}
+
+/* Plates without an article illustration: dot matrix + a large ghost index */
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__cover--blank {
+  background-color: var(--v2-art-canvas);
+  background-image: radial-gradient(var(--v2-border-intense) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__ghost {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(120px, 16vw, 220px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--v2-text);
+  opacity: 0.06;
+}
+
+/* ---------- Hover & keyboard states ---------- */
+@media (hover: hover) and (pointer: fine) {
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__surface:has(.v2-work-plate__link:hover) {
+    border-color: var(--v2-accent-border);
+  }
+
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__surface:has(.v2-work-plate__link:hover)::before {
+    opacity: 1;
+  }
+
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__surface:has(.v2-work-plate__link:hover) .v2-work-plate__media img {
+    transform: scale(1.02);
+  }
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__surface:has(.v2-work-plate__link:hover) .v2-work-plate__title-text,
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__surface:has(.v2-work-plate__link:focus-visible) .v2-work-plate__title-text {
+  background-size: 100% 100%;
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__surface:has(.v2-work-plate__link:focus-visible) {
+  border-color: var(--v2-accent-border);
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__surface:has(.v2-work-plate__link:hover) .v2-work-plate__cta,
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__surface:has(.v2-work-plate__link:focus-visible) .v2-work-plate__cta {
+  background: var(--v2-bg-main-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -8px var(--v2-shadow-strong);
+}
+
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__surface:has(.v2-work-plate__link:hover) .v2-work-plate__cta-arrow,
+html[data-scheme="v2"] .v2-main #works .v2-work-plate__surface:has(.v2-work-plate__link:focus-visible) .v2-work-plate__cta-arrow {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+/* A fully covered plate is invisible: it must not keep the pointer either */
+html[data-scheme="v2"] .v2-main #works .v2-work-plate[data-covered="true"] {
+  pointer-events: none;
+}
+
+/* ============================================================
+   3. #products — Precision Crosshairs + Cursor Edge Sheen
+   ============================================================ */
+html[data-scheme="v2"] .v2-main #products .v2-product-card {
+  --edge-accent: var(--card-accent, var(--v2-accent));
+}
+
+html[data-scheme="v2"] .v2-main #products .v2-product-card::before {
+  background: radial-gradient(
+    circle 230px at var(--glow-x, 50%) var(--glow-y, 50%),
+    color-mix(in srgb, var(--edge-accent) 10%, transparent),
+    transparent 74%
+  );
+}
+
+html[data-scheme="v2"] .v2-main #products .v2-product-card:focus-visible::before {
+  opacity: 1;
+}
+
+/* Cursor-following 1px luminous perimeter sheen (masked border ring, zero particles) */
+html[data-scheme="v2"] .v2-main #products .v2-product-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  background: radial-gradient(
+    220px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+    color-mix(in srgb, var(--edge-accent) 72%, #ffffff),
+    color-mix(in srgb, var(--edge-accent) 26%, transparent) 46%,
+    transparent 74%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: opacity 0.26s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-scheme="v2"] .v2-main #products .v2-product-card:hover::after {
+    opacity: 1;
+  }
+}
+
+html[data-scheme="v2"] .v2-main #products .v2-product-card:focus-visible::after {
+  opacity: 0.9;
+}
+
+/* Subtle crosshair registration marks (+) at card corners */
+html[data-scheme="v2"] .v2-main .v2-card-mark {
+  position: absolute;
+  z-index: 2;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  opacity: 0.34;
+  transition: opacity 0.24s ease, transform 0.34s var(--v2-ease-out);
+}
+
+html[data-scheme="v2"] .v2-main .v2-card-mark::before,
+html[data-scheme="v2"] .v2-main .v2-card-mark::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: var(--v2-text-subtlest);
+  transform: translate(-50%, -50%);
+  transition: background-color 0.24s ease;
+}
+
+html[data-scheme="v2"] .v2-main .v2-card-mark::before {
+  width: 9px;
+  height: 1px;
+}
+
+html[data-scheme="v2"] .v2-main .v2-card-mark::after {
+  width: 1px;
+  height: 9px;
+}
+
+html[data-scheme="v2"] .v2-main .v2-card-mark--tr {
+  top: 12px;
+  right: 12px;
+}
+
+html[data-scheme="v2"] .v2-main .v2-card-mark--bl {
+  bottom: 12px;
+  left: 12px;
+}
+
+html[data-scheme="v2"] .v2-main #products .v2-product-card:hover .v2-card-mark,
+html[data-scheme="v2"] .v2-main #products .v2-product-card:focus-visible .v2-card-mark {
+  opacity: 0.95;
+  transform: rotate(90deg);
+}
+
+html[data-scheme="v2"] .v2-main #products .v2-product-card:hover .v2-card-mark::before,
+html[data-scheme="v2"] .v2-main #products .v2-product-card:hover .v2-card-mark::after,
+html[data-scheme="v2"] .v2-main #products .v2-product-card:focus-visible .v2-card-mark::before,
+html[data-scheme="v2"] .v2-main #products .v2-product-card:focus-visible .v2-card-mark::after {
+  background: var(--edge-accent);
+}
+
+/* ============================================================
+   4. #docs & Signal Wave Chart — Point-Trace & Interactive Convergence
+   ============================================================ */
+html[data-scheme="v2"] .v2-main #docs .v2-resource-card {
+  position: relative;
+}
+
+/* Subtle bottom signal-output pin linking each vinyl column to the wave chart below */
+html[data-scheme="v2"] .v2-main #docs .v2-resource-card__pin {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  transform: translateX(-50%) scale(0.75);
+  background: var(--v2-bg-popover);
+  border: 1.5px solid var(--v2-border-intense);
+  pointer-events: none;
+  z-index: 3;
+  transition:
+    transform 0.24s var(--v2-ease-out),
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+html[data-scheme="v2"] .v2-main #docs .v2-resource-card.is-active .v2-resource-card__pin {
+  transform: translateX(-50%) scale(1.15);
+  background: var(--pin-accent, var(--v2-accent));
+  border-color: var(--pin-accent, var(--v2-accent));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--pin-accent, var(--v2-accent)) 22%, transparent);
+}
+
+/* Whisper-faint dotted cadence guides inside V2TrendsChart */
+html[data-scheme="v2"] .v2-main .v2-content-trends .v2-trends__guides line {
+  stroke: var(--v2-border-intense);
+  stroke-width: 1;
+  stroke-dasharray: 2 7;
+  opacity: 0.42;
+  transition: stroke 0.24s ease, opacity 0.24s ease;
+}
+
+html[data-scheme="v2"] .v2-main .v2-content-trends .v2-trends__guides line.is-col-active {
+  stroke: var(--v2-accent);
+  opacity: 0.34;
+}
+
+/* Interactive hairline connector linking active vinyl column to active wave tag */
+html[data-scheme="v2"] .v2-main .v2-content-trends .v2-trends__connector {
+  fill: none;
+  stroke: var(--trend-color);
+  stroke-width: 1.35;
+  stroke-dasharray: 4 4;
+  opacity: 0.72;
+  animation: v2-practice-dash-flow 1.4s linear infinite paused;
+}
+
+html[data-scheme="v2"] .v2-main .v2-content-trends .v2-trends[data-running="true"] .v2-trends__connector {
+  animation-play-state: running;
+}
+
+@keyframes v2-practice-dash-flow {
+  from {
+    stroke-dashoffset: 16;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Active wave subtle traveling point-trace highlight */
+html[data-scheme="v2"] .v2-main .v2-content-trends .v2-trends__signal-trace {
+  fill: none;
+  stroke: var(--trend-color);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-dasharray: 2 34;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+html[data-scheme="v2"] .v2-main .v2-content-trends .v2-trends__signal.is-active .v2-trends__signal-trace {
+  opacity: 0.92;
+}
+
+/* Circular anchor pin aligned cleanly under the active vinyl column */
+html[data-scheme="v2"] .v2-main .v2-content-trends .v2-trends__pin {
+  position: absolute;
+  top: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  background: var(--trend-color);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--trend-color) 20%, transparent);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Clean hairline closing seam above audience statistics */
+html[data-scheme="v2"] .v2-main .v2-statistics--audience .v2-statistics__grid--audience {
+  padding-top: 44px;
+  border-top: 1px solid var(--v2-border);
+}
+
+/* ============================================================
+   5. Responsive Refinements (Narrow Screens, Text-First Priority)
+   ============================================================ */
+@media (max-width: 1180px) {
+  /* Narrower desktop: give the painting more room so its subject stays inside the frame */
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__surface {
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1fr);
+  }
+}
+
+/* Deck off: tablets, phones and very short windows lay the plates out in normal flow.
+   (A plate taller than the viewport must never be pinned, or its bottom could not be reached.) */
+@media (max-width: 960px), (max-height: 620px) {
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate {
+    position: relative;
+    top: auto;
+    height: auto;
+    margin-bottom: 18px;
+  }
+
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__surface {
+    transform: none;
+  }
+
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__parallax {
+    transform: none;
+  }
+
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__shade,
+  html[data-scheme="v2"] .v2-main #works .v2-works-gallery__hold {
+    display: none;
+  }
+}
+
+/* Narrow screens: wide painting above, caption below */
+@media (max-width: 960px) {
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__surface {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: var(--plate-pad) var(--plate-pad) 0;
+  }
+
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__cover {
+    order: -1;
+    aspect-ratio: 16 / 9;
+  }
+
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__media img {
+    object-position: var(--cover-x, 50%) var(--cover-wide-y, 50%);
+  }
+}
+
+/* Short but wide windows: keep the side-by-side plate and let it size to its content */
+@media (min-width: 961px) and (max-height: 620px) {
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__cover {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (max-width: 960px) {
+  html[data-scheme="v2"] .v2-main #thinking .v2-thinking-rail {
+    display: none;
+  }
+
+  html[data-scheme="v2"] .v2-main #works.v2-works-gallery {
+    padding: 84px var(--v2-gutter) 92px;
+  }
+
+  html[data-scheme="v2"] .v2-main #works .v2-works-gallery__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+
+  html[data-scheme="v2"] .v2-main #works .v2-works-gallery__intro-wrap {
+    max-width: 46ch;
+    padding-bottom: 0;
+  }
+
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__body {
+    padding: 24px 18px;
+  }
+}
+
+@media (max-width: 700px) {
+  /* The scrolling shelf uses a single fixed center pin on the chart. */
+  html[data-scheme="v2"] .v2-main #docs .v2-resource-card__pin {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-scheme="v2"] .v2-main #works.v2-works-gallery {
+    padding: 64px 16px 76px;
+  }
+
+  html[data-scheme="v2"] .v2-main #works .v2-works-gallery__head {
+    margin-bottom: 24px;
+  }
+
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate {
+    margin-bottom: 14px;
+  }
+
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__surface {
+    --plate-pad: 8px;
+    --plate-radius: 16px;
+  }
+
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__cover {
+    aspect-ratio: 16 / 10;
+    border-radius: 11px;
+  }
+
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__body {
+    padding: 20px 12px;
+  }
+
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__title {
+    font-size: 24px;
+  }
+
+  html[data-scheme="v2"] .v2-main .v2-statistics--audience .v2-statistics__grid--audience {
+    padding-top: 32px;
+  }
+}
+
+/* ============================================================
+   6. Reduced Motion Static Craft State
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  html[data-scheme="v2"] .v2-main #thinking .v2-thinking-rail__fill,
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__media img,
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__title-text,
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__cta,
+  html[data-scheme="v2"] .v2-main .v2-card-mark {
+    transition: none !important;
+  }
+
+  html[data-scheme="v2"] .v2-main .v2-content-trends .v2-trends__connector,
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__media {
+    animation: none !important;
+  }
+
+  /* Keep the composition: plates simply stack, without receding or parallax motion */
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__surface,
+  html[data-scheme="v2"] .v2-main #works .v2-work-plate__parallax {
+    transform: none !important;
+  }
+}

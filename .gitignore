@@ -1,0 +1,37 @@
+# Credentials and machine-specific settings
+.env
+.env.*
+!.env.example
+.envrc
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.crt
+*.credentials.json
+
+# Local data and backups
+.data/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.sql
+*.dump
+*.bak
+*.log
+.DS_Store
+
+# Dependencies, generated files and tests
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+playwright-report/
+test-results/
